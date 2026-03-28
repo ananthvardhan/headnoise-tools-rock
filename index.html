@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rock — Headnoise by Ananth Vardhan</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;color:#e0e0d8;font-family:'Space Mono',monospace;font-size:11px;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;border-bottom:1px solid #1a1a1a;flex-shrink:0;gap:8px;}
+.hl{font-size:10px;color:#888;letter-spacing:0.12em;}
+.hc{font-size:11px;letter-spacing:0.18em;color:#ddd;}
+.hbtns{display:flex;gap:6px;}
+.hbtn{padding:3px 12px;font-size:10px;background:none;border:1px solid #2a2a2a;color:#888;cursor:pointer;font-family:'Space Mono',monospace;transition:all 0.12s;letter-spacing:0.08em;}
+.hbtn:hover{border-color:#c8ff00;color:#c8ff00;}
+.main{display:flex;flex:1;overflow:hidden;}
+#wrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#e8e8e4;}
+canvas{display:block;box-shadow:0 4px 40px rgba(0,0,0,0.18);}
+.panel{width:256px;flex-shrink:0;background:#0d0d0d;border-left:1px solid #1a1a1a;overflow-y:auto;padding-bottom:40px;}
+.panel::-webkit-scrollbar{width:2px;}
+.panel::-webkit-scrollbar-thumb{background:#222;}
+.sec{padding:8px 13px 3px;font-size:9px;color:#555;letter-spacing:0.18em;text-transform:uppercase;border-top:1px solid #161616;margin-top:2px;}
+.sec:first-child{border-top:none;}
+.row{display:flex;align-items:center;padding:3px 13px;gap:7px;min-height:26px;}
+.row label{color:#aaa;font-size:10px;min-width:90px;flex-shrink:0;}
+input[type=range]{flex:1;height:1px;appearance:none;background:#252525;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:9px;height:9px;background:#c8ff00;border-radius:0;}
+.val{font-size:10px;min-width:34px;text-align:right;color:#c8ff00;}
+select{flex:1;background:#111;border:1px solid #1e1e1e;color:#ddd;font-family:'Space Mono',monospace;font-size:10px;padding:3px 5px;outline:none;}
+.swrow{display:flex;align-items:center;padding:3px 13px;gap:7px;min-height:26px;}
+.swrow label{color:#aaa;font-size:10px;min-width:90px;flex-shrink:0;}
+.sw{width:36px;height:18px;border:1px solid #2a2a2a;position:relative;cursor:pointer;}
+.sw input[type=color]{position:absolute;inset:-4px;width:calc(100%+8px);height:calc(100%+8px);opacity:0;cursor:pointer;}
+.swbg{position:absolute;inset:0;pointer-events:none;}
+.randbtn{display:block;margin:7px 13px 3px;padding:8px;background:none;border:1px solid #c8ff00;color:#c8ff00;font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;width:calc(100% - 26px);transition:all 0.12s;}
+.randbtn:hover{background:#c8ff00;color:#000;}
+.savebtn{display:block;margin:3px 13px;padding:6px;background:none;border:1px solid #1e1e1e;color:#555;font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;width:calc(100% - 26px);}
+.savebtn:hover{border-color:#c8ff00;color:#c8ff00;}
+footer{padding:4px 18px;border-top:1px solid #1a1a1a;font-size:9px;color:#333;flex-shrink:0;}
+</style>
+</head>
+<body>
+<header>
+  <span class="hl">Headnoise by Ananth Vardhan</span>
+  <span class="hc">Rock</span>
+  <div class="hbtns">
+    <button class="hbtn" id="btnRand">⚄ Randomise</button>
+    <button class="hbtn" id="btnGen">⚄ New Shape</button>
+    <button class="hbtn" id="btnSave">↓ Save PNG</button>
+  </div>
+</header>
+<div class="main">
+<div id="wrap"><canvas id="c"></canvas></div>
+<div class="panel">
+
+  <div class="sec">▸ Subject</div>
+  <div class="row"><label>Type</label>
+    <select id="selType">
+      <option value="rock">Rock</option>
+      <option value="tree">Tree</option>
+      <option value="coral">Coral</option>
+      <option value="antler">Antler</option>
+      <option value="leaf">Leaf</option>
+    </select>
+  </div>
+
+  <div class="sec">▸ Shape</div>
+  <div class="row"><label>Vertices</label><input type="range" id="rVerts" min="6" max="24" value="12" step="1"><span class="val" id="vVerts">12</span></div>
+  <div class="row"><label>Irregularity</label><input type="range" id="rIrreg" min="0" max="1" value="0.45" step="0.01"><span class="val" id="vIrreg">0.45</span></div>
+  <div class="row"><label>Spikiness</label><input type="range" id="rSpike" min="0" max="1" value="0.2" step="0.01"><span class="val" id="vSpike">0.20</span></div>
+  <div class="row"><label>Scale</label><input type="range" id="rScale" min="0.3" max="0.9" value="0.62" step="0.01"><span class="val" id="vScale">0.62</span></div>
+  <div class="row"><label>Squash</label><input type="range" id="rSquash" min="0.4" max="1.6" value="1.0" step="0.02"><span class="val" id="vSquash">1.00</span></div>
+
+  <div class="sec">▸ Facets</div>
+  <div class="row"><label>Facet count</label><input type="range" id="rFacets" min="4" max="40" value="16" step="1"><span class="val" id="vFacets">16</span></div>
+  <div class="row"><label>Facet depth</label><input type="range" id="rFDepth" min="0" max="1" value="0.5" step="0.01"><span class="val" id="vFDepth">0.50</span></div>
+  <div class="row"><label>Edge softness</label><input type="range" id="rESoft" min="0" max="1" value="0.3" step="0.01"><span class="val" id="vESoft">0.30</span></div>
+
+  <div class="sec" id="secTree" style="display:none">▸ Tree Variety</div>
+  <div class="row" id="rowVariety"><label>Variety</label>
+    <select id="selVariety">
+      <option value="bare">Bare / Dead</option>
+      <option value="oak">Oak</option>
+      <option value="banyan">Banyan</option>
+      <option value="pine">Pine</option>
+      <option value="willow">Willow</option>
+      <option value="bonsai">Bonsai</option>
+    </select>
+  </div>
+  <div class="sec" id="secTreeParams" style="display:none">▸ Tree Structure</div>
+  <div class="row" id="rowBranches"><label>Branches</label><input type="range" id="rBranches" min="2" max="5" value="3" step="1"><span class="val" id="vBranches">3</span></div>
+  <div class="row" id="rowTaper"><label>Taper</label><input type="range" id="rTaper" min="0.3" max="0.85" value="0.62" step="0.01"><span class="val" id="vTaper">0.62</span></div>
+  <div class="row" id="rowCurve"><label>Curve</label><input type="range" id="rCurve" min="0" max="1" value="0.45" step="0.01"><span class="val" id="vCurve">0.45</span></div>
+  <div class="row" id="rowTwist"><label>Twist</label><input type="range" id="rTwist" min="0" max="1" value="0.35" step="0.01"><span class="val" id="vTwist">0.35</span></div>
+  <div class="row" id="rowRoots"><label>Roots</label><input type="range" id="rRoots" min="0" max="1" value="0.6" step="0.01"><span class="val" id="vRoots">0.60</span></div>
+
+  <div class="sec" id="secLeaves" style="display:none">▸ Leaves</div>
+  <div class="row" id="rowLeafAmt"><label>Amount</label><input type="range" id="rLeafAmt" min="0" max="1" value="0.7" step="0.01"><span class="val" id="vLeafAmt">0.70</span></div>
+  <div class="row" id="rowLeafSize"><label>Size</label><input type="range" id="rLeafSize" min="2" max="30" value="8" step="1"><span class="val" id="vLeafSize">8</span></div>
+  <div class="row" id="rowLeafSpread"><label>Spread</label><input type="range" id="rLeafSpread" min="0.1" max="1" value="0.5" step="0.01"><span class="val" id="vLeafSpread">0.50</span></div>
+  <div class="swrow" id="rowLeafColor"><label>Leaf color</label><div class="sw"><div class="swbg" id="swLeaf" style="background:#1a2aee"></div><input type="color" id="cLeaf" value="#1a2aee"></div></div>
+
+
+  <div class="sec">▸ Texture</div>
+  <div class="row"><label>Stroke density</label><input type="range" id="rDensity" min="0" max="1" value="0.7" step="0.01"><span class="val" id="vDensity">0.70</span></div>
+  <div class="row"><label>Stroke length</label><input type="range" id="rSLen" min="2" max="30" value="12" step="1"><span class="val" id="vSLen">12</span></div>
+  <div class="row"><label>Stroke weight</label><input type="range" id="rSW" min="0.2" max="2" value="0.6" step="0.05"><span class="val" id="vSW">0.60</span></div>
+  <div class="row"><label>Roughness</label><input type="range" id="rRough" min="0" max="1" value="0.6" step="0.01"><span class="val" id="vRough">0.60</span></div>
+
+  <div class="sec">▸ Light</div>
+  <div class="row"><label>Light angle</label><input type="range" id="rLightA" min="0" max="360" value="315" step="1"><span class="val" id="vLightA">315°</span></div>
+  <div class="row"><label>Light intensity</label><input type="range" id="rLightI" min="0.2" max="2" value="1.1" step="0.05"><span class="val" id="vLightI">1.10</span></div>
+  <div class="row"><label>Ambient</label><input type="range" id="rAmb" min="0" max="0.8" value="0.25" step="0.01"><span class="val" id="vAmb">0.25</span></div>
+  <div class="row"><label>Shadow depth</label><input type="range" id="rShadow" min="0" max="1" value="0.55" step="0.01"><span class="val" id="vShadow">0.55</span></div>
+
+  <div class="sec">▸ Color</div>
+  <div class="swrow"><label>Rock color</label><div class="sw"><div class="swbg" id="swRock" style="background:#1a2aee"></div><input type="color" id="cRock" value="#1a2aee"></div></div>
+  <div class="swrow"><label>Background</label><div class="sw"><div class="swbg" id="swBg" style="background:#eeecea"></div><input type="color" id="cBg" value="#eeecea"></div></div>
+  <div class="row"><label>Color range</label><input type="range" id="rCRange" min="0.1" max="1" value="0.65" step="0.01"><span class="val" id="vCRange">0.65</span></div>
+
+  <div class="sec">▸ Canvas</div>
+  <div class="row"><label>Size</label>
+    <select id="selSize">
+      <option value="800">800 × 800</option>
+      <option value="1080" selected>1080 × 1080</option>
+      <option value="1400">1400 × 1400</option>
+    </select>
+  </div>
+  <div class="row"><label>Canvas texture</label><input type="range" id="rCanvasTex" min="0" max="1" value="0.4" step="0.01"><span class="val" id="vCanvasTex">0.40</span></div>
+
+  <div class="sec">▸ Generate</div>
+  <button class="randbtn" id="btnRand2">⚄ Randomise All</button>
+  <button class="randbtn" id="btnGen2" style="border-color:#3af;color:#3af;margin-top:3px">⚄ New Shape</button>
+  <button class="savebtn" id="btnSave2">↓ Save PNG (with BG)</button>
+  <button class="savebtn" id="btnSaveAlpha">↓ Save PNG (no BG / alpha)</button>
+  <button class="savebtn" id="btnSaveSVG">↓ Save SVG (no BG)</button>
+
+</div>
+</div>
+<footer>Rock — Headnoise by Ananth Vardhan</footer>
+
+<script>
+const canvas = document.getElementById('c');
+const gctx   = canvas.getContext('2d');
+const wrap   = document.getElementById('wrap');
+
+const P = {
+  type:'rock',
+  verts:12, irreg:0.45, spike:0.2, scale:0.62, squash:1.0,
+  facets:16, fdepth:0.5, esoft:0.3,
+  density:0.7, slen:12, sw:0.6, rough:0.6,
+  lightA:315, lightI:1.1, amb:0.25, shadow:0.55,
+  cRock:'#1a2aee', cBg:'#eeecea', crange:0.65,
+  canvasSize:1080, canvasTex:0.4,
+  branches:3, taper:0.62, curve:0.45, twist:0.35, roots:0.6,
+  variety:'bare', leafAmt:0.7, leafSize:8, leafSpread:0.5, cLeaf:'#1a2aee',
+};
+
+// Seeded RNG for reproducibility
+let seed=Math.random()*99999|0;
+function rng(){seed=(seed*1664525+1013904223)&0xffffffff;return(seed>>>0)/0xffffffff;}
+function rngRange(a,b){return a+rng()*(b-a);}
+function rngInt(a,b){return Math.floor(rngRange(a,b+1));}
+
+// ── MATHS ─────────────────────────────────────────────────────────────────────
+function hexToRgb(hex){
+  const r=parseInt(hex.slice(1,3),16)/255;
+  const g=parseInt(hex.slice(3,5),16)/255;
+  const b=parseInt(hex.slice(5,7),16)/255;
+  return [r,g,b];
+}
+function lerpColor(c1,c2,t){
+  return [c1[0]+(c2[0]-c1[0])*t, c1[1]+(c2[1]-c1[1])*t, c1[2]+(c2[2]-c1[2])*t];
+}
+function rgbStr(c){
+  return `rgb(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)})`;
+}
+function rgbaStr(c,a){
+  return `rgba(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)},${a})`;
+}
+
+// Point in polygon
+function pip(px,py,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
+    if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi) inside=!inside;
+  }
+  return inside;
+}
+
+// Convex hull of point set
+function convexHull(pts){
+  pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cross=(O,A,B)=>(A[0]-O[0])*(B[1]-O[1])-(A[1]-O[1])*(B[0]-O[0]);
+  const lower=[],upper=[];
+  for(const p of pts){
+    while(lower.length>=2&&cross(lower[lower.length-2],lower[lower.length-1],p)<=0)lower.pop();
+    lower.push(p);
+  }
+  for(let i=pts.length-1;i>=0;i--){
+    const p=pts[i];
+    while(upper.length>=2&&cross(upper[upper.length-2],upper[upper.length-1],p)<=0)upper.pop();
+    upper.push(p);
+  }
+  upper.pop();lower.pop();
+  return lower.concat(upper);
+}
+
+// ── GENERATE ROCK SILHOUETTE ──────────────────────────────────────────────────
+function generateSilhouette(cx,cy,r){
+  const n=P.verts;
+  const pts=[];
+
+  // Generate n points around a circle with angular irregularity + radius variation
+  const angleStep=(Math.PI*2)/n;
+  for(let i=0;i<n;i++){
+    // Irregular angle spacing
+    const angBase=i*angleStep;
+    const angOff=(rng()-0.5)*angleStep*P.irreg*0.9;
+    const ang=angBase+angOff;
+
+    // Radius variation — creates the rocky irregular profile
+    const radiusNoise=1-P.spike*rng()*rng(); // mostly large with occasional spikes inward
+    const rr=r*radiusNoise*(0.7+rng()*0.3);
+
+    pts.push([cx+Math.cos(ang)*rr, cy+Math.sin(ang)*rr*P.squash]);
+  }
+
+  // Convex hull gives us a proper convex rock shape
+  // But we want SEMI-convex — add some concavities back
+  const hull=convexHull(pts);
+
+  // Add some non-hull points back to create minor concavities
+  const concavePts=[...hull];
+  pts.forEach(p=>{
+    if(!hull.some(h=>Math.hypot(h[0]-p[0],h[1]-p[1])<1)){
+      if(rng()<P.spike*0.5) concavePts.push(p);
+    }
+  });
+
+  // Sort by angle from center
+  concavePts.sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
+  return concavePts;
+}
+
+// ── GENERATE FACETS via interior points ───────────────────────────────────────
+// Scatter interior points, triangulate → facets
+function generateFacets(silhouette, cx, cy){
+  const facets=[];
+  const n=P.facets;
+
+  // Bounding box of silhouette
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  silhouette.forEach(([x,y])=>{
+    if(x<minX)minX=x; if(x>maxX)maxX=x;
+    if(y<minY)minY=y; if(y>maxY)maxY=y;
+  });
+
+  // Generate interior seed points (Poisson-ish)
+  const seeds=[];
+  // Always include centroid
+  seeds.push([cx,cy]);
+
+  let attempts=0;
+  while(seeds.length<n+1&&attempts<n*20){
+    attempts++;
+    const px=rngRange(minX,maxX);
+    const py=rngRange(minY,maxY);
+    if(pip(px,py,silhouette)){
+      const minDist=Math.min(...seeds.map(s=>Math.hypot(s[0]-px,s[1]-py)));
+      if(minDist>(maxX-minX)*0.08){
+        seeds.push([px,py]);
+      }
+    }
+  }
+
+  // Delaunay-ish triangulation via simple approach:
+  // For each seed, find its Voronoi region by clipping to silhouette
+  // Simplified: use ear-clipping style triangle fan from each seed to neighbors
+
+  // Instead: use the silhouette vertices + interior seeds as all points
+  // and triangulate by connecting each interior point to nearby silhouette vertices
+  const allPts=[...silhouette, ...seeds];
+
+  // Simple triangulation: for each interior seed, find 3 nearest neighbors
+  // and form triangles. This gives facet-like appearance.
+  seeds.forEach(seed=>{
+    const others=allPts.filter(p=>p!==seed);
+    // Sort others by distance
+    others.sort((a,b)=>Math.hypot(a[0]-seed[0],a[1]-seed[1])-Math.hypot(b[0]-seed[0],b[1]-seed[1]));
+
+    // Take nearest 8-10 and form triangles by angle
+    const nearby=others.slice(0,Math.min(12,others.length));
+    nearby.sort((a,b)=>Math.atan2(a[1]-seed[1],a[0]-seed[0])-Math.atan2(b[1]-seed[1],b[0]-seed[0]));
+
+    for(let i=0;i<nearby.length;i++){
+      const a=nearby[i], b=nearby[(i+1)%nearby.length];
+      // Only add if triangle is inside silhouette
+      const mc=[(seed[0]+a[0]+b[0])/3,(seed[1]+a[1]+b[1])/3];
+      if(pip(mc[0],mc[1],silhouette)){
+        facets.push([seed,a,b]);
+      }
+    }
+  });
+
+  return facets;
+}
+
+// ── COMPUTE FACET NORMAL (2D fake normal for lighting) ────────────────────────
+function facetNormal(tri){
+  // For a 2D triangle, compute the "tilt" by treating it as a tilted plane
+  // Normal is perpendicular to the centroid-to-edge midpoint vector
+  const [A,B,C]=tri;
+  const mx=(A[0]+B[0]+C[0])/3, my=(A[1]+B[1]+C[1])/3;
+
+  // Edge vectors
+  const e1=[B[0]-A[0],B[1]-A[1]];
+  const e2=[C[0]-A[0],C[1]-A[1]];
+
+  // 2D "normal" — perpendicular to the longer edge
+  const len1=Math.hypot(...e1), len2=Math.hypot(...e2);
+  const e=len1>len2?e1:e2;
+  const nx=-e[1]/Math.hypot(...e), ny=e[0]/Math.hypot(...e);
+
+  return [nx,ny];
+}
+
+// ── HATCHING STROKES ──────────────────────────────────────────────────────────
+function drawHatching(tri, baseColor, lightness, silhouette, ctx){
+  const [A,B,C]=tri;
+  const cx=(A[0]+B[0]+C[0])/3, cy=(A[1]+B[1]+C[1])/3;
+
+  // Hatch direction follows facet normal ± roughness variation
+  const [nx,ny]=facetNormal(tri);
+  const baseAng=Math.atan2(ny,nx)+Math.PI/2;
+  const angVariance=P.rough*0.4;
+
+  // Area of triangle → stroke count
+  const area=Math.abs((B[0]-A[0])*(C[1]-A[1])-(C[0]-A[0])*(B[1]-A[1]))/2;
+  const strokeCount=Math.floor(area*P.density*0.04+1);
+
+  for(let i=0;i<strokeCount;i++){
+    // Random point inside triangle
+    let r1=rng(),r2=rng();
+    if(r1+r2>1){r1=1-r1;r2=1-r2;}
+    const r3=1-r1-r2;
+    const px=A[0]*r1+B[0]*r2+C[0]*r3;
+    const py=A[1]*r1+B[1]*r2+C[1]*r3;
+
+    // Stroke length varies with roughness
+    const len=P.slen*(0.4+rng()*0.8)*(0.5+lightness*0.5);
+    const ang=baseAng+(rng()-0.5)*angVariance*2;
+    const dx=Math.cos(ang)*len*0.5, dy=Math.sin(ang)*len*0.5;
+
+    // Stroke color — slightly vary lightness per stroke
+    const strokeLight=lightness*(0.85+rng()*0.3);
+    const alpha=(0.3+strokeLight*0.5)*(0.6+rng()*0.4);
+
+    ctx.strokeStyle=rgbaStr(baseColor,alpha);
+    ctx.lineWidth=P.sw*(0.4+rng()*0.8);
+    ctx.lineCap='round';
+
+    ctx.beginPath();
+    ctx.moveTo(px-dx,py-dy);
+    ctx.lineTo(px+dx,py+dy);
+    ctx.stroke();
+  }
+}
+
+// ── CANVAS TEXTURE ────────────────────────────────────────────────────────────
+function drawCanvasTexture(W,H,ctx){
+  if(P.canvasTex<0.01)return;
+  if(!ctx.getImageData)return; // SVG recorder — skip pixel-level texture
+  const imageData=ctx.getImageData(0,0,W,H);
+  const d=imageData.data;
+  for(let i=0;i<d.length;i+=4){
+    const noise=(rng()-0.5)*P.canvasTex*40;
+    d[i]  =Math.max(0,Math.min(255,d[i]+noise));
+    d[i+1]=Math.max(0,Math.min(255,d[i+1]+noise));
+    d[i+2]=Math.max(0,Math.min(255,d[i+2]+noise));
+  }
+  ctx.putImageData(imageData,0,0);
+}
+
+// ── MAIN DRAW ─────────────────────────────────────────────────────────────────
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SHARED HATCHING UTILITY
+// ═══════════════════════════════════════════════════════════════════════════
+function hatchRegion(ctx,pts,hatchAngle,lightness,col,segLen,closed=true){
+  ctx.save();
+  ctx.beginPath();
+  pts.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+  if(closed)ctx.closePath();
+  ctx.clip();
+  const n=Math.floor(segLen*P.density*0.18)+2;
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  pts.forEach(([x,y])=>{if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;});
+  const w=maxX-minX, h=maxY-minY;
+  for(let i=0;i<n;i++){
+    const px=minX+rng()*w, py=minY+rng()*h;
+    const sl=P.slen*(0.4+rng()*0.8)*(0.3+lightness*0.7);
+    const ang=hatchAngle+(rng()-0.5)*P.rough*0.6;
+    const dx=Math.cos(ang)*sl*0.5, dy=Math.sin(ang)*sl*0.5;
+    const alpha=(0.2+lightness*0.5)*(0.5+rng()*0.5);
+    ctx.strokeStyle=rgbaStr(col,alpha);
+    ctx.lineWidth=P.sw*(0.3+rng()*0.7);
+    ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(px-dx,py-dy);ctx.lineTo(px+dx,py+dy);ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function getColors(t){
+  const rgb=hexToRgb(P.cRock);
+  const darkC=lerpColor(rgb,[0,0,0.08],P.shadow*P.crange);
+  const lightC=lerpColor(rgb,[0.4+rgb[0]*0.3,0.4+rgb[1]*0.3,1],P.crange*0.4);
+  return lerpColor(darkC,lightC,Math.max(0,Math.min(1,t)));
+}
+
+function shadedFill(ctx,pts,lightness,hatchAngle,closed=true){
+  const col=getColors(lightness);
+  ctx.beginPath();
+  pts.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+  if(closed)ctx.closePath();
+  ctx.fillStyle=rgbStr(col);ctx.fill();
+  hatchRegion(ctx,pts,hatchAngle,lightness,col,100,closed);
+}
+
+function lightness(angle){
+  const la=P.lightA*(Math.PI/180);
+  return Math.max(0,Math.min(1,P.amb+(Math.cos(angle-la)*0.5+0.5)*(1-P.amb)*P.lightI));
+}
+
+function bzPts(x0,y0,cp1x,cp1y,cp2x,cp2y,x1,y1,steps=40){
+  const pts=[];
+  for(let i=0;i<=steps;i++){
+    const t=i/steps,u=1-t;
+    pts.push([u*u*u*x0+3*u*u*t*cp1x+3*u*t*t*cp2x+t*t*t*x1,
+              u*u*u*y0+3*u*u*t*cp1y+3*u*t*t*cp2y+t*t*t*y1]);
+  }
+  return pts;
+}
+
+function circlePts(cx,cy,rx,ry,start=0,end=Math.PI*2,steps=60){
+  const pts=[];
+  for(let i=0;i<=steps;i++){
+    const a=start+(end-start)*i/steps;
+    pts.push([cx+Math.cos(a)*rx,cy+Math.sin(a)*ry]);
+  }
+  return pts;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 7. CORAL
+// ═══════════════════════════════════════════════════════════════════════════
+function drawCoral(ctx,W,H){
+  const cx=W/2+(rng()-0.5)*W*0.06, baseY=H*0.85;
+  const s=Math.min(W,H)*0.35*P.scale;
+
+  function coralBranch(x0,y0,angle,len,width,depth){
+    if(depth>P.branches+1||width<2)return;
+    const curve=P.curve*len*(rng()-0.5);
+    const x1=x0+Math.cos(angle)*len, y1=y0+Math.sin(angle)*len;
+    const cpx=x0+Math.cos(angle)*len*0.5+Math.cos(angle+Math.PI/2)*curve;
+    const cpy=y0+Math.sin(angle)*len*0.5+Math.sin(angle+Math.PI/2)*curve;
+    const lt=lightness(angle);
+    const col=getColors(lt);
+    // Tube outline
+    const perp=angle+Math.PI/2;
+    const steps=16;
+    const L=[],R=[];
+    for(let i=0;i<=steps;i++){
+      const t=i/steps;
+      const bx=Math.pow(1-t,2)*x0+2*(1-t)*t*cpx+t*t*x1;
+      const by=Math.pow(1-t,2)*y0+2*(1-t)*t*cpy+t*t*y1;
+      const w=width*(1-t*0.4);
+      L.push([bx+Math.cos(perp)*w,by+Math.sin(perp)*w]);
+      R.push([bx-Math.cos(perp)*w,by-Math.sin(perp)*w]);
+    }
+    const outline=[...L,...[...R].reverse()];
+    shadedFill(ctx,outline,lt,angle+Math.PI/2);
+    // Tip cap
+    ctx.beginPath();ctx.arc(x1,y1,width*0.5,0,Math.PI*2);
+    ctx.fillStyle=rgbStr(col);ctx.fill();
+
+    if(depth<P.branches+1){
+      const n=1+Math.floor(rng()*2);
+      for(let i=0;i<n;i++){
+        const newAng=angle+(rng()-0.5)*(0.6+P.twist*0.8);
+        coralBranch(x1,y1,newAng,len*(0.55+rng()*0.3),width*(0.5+rng()*0.3),depth+1);
+      }
+    }
+  }
+  // 3-5 base branches
+  const n=3+Math.floor(rng()*3);
+  for(let i=0;i<n;i++){
+    const a=-Math.PI/2+(rng()-0.5)*0.8;
+    coralBranch(cx+(rng()-0.5)*s*0.3,baseY,a,s*(0.4+rng()*0.3),s*0.05*(0.5+rng()),0);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 11. ANTLER
+// ═══════════════════════════════════════════════════════════════════════════
+function drawAntler(ctx,W,H){
+  const cx=W/2, baseY=H*0.88;
+  const s=Math.min(W,H)*0.38*P.scale;
+
+  function tine(x0,y0,angle,len,w,depth){
+    if(depth>P.branches||w<2)return;
+    const crv=P.curve*len*(rng()-0.5)*0.8;
+    const x1=x0+Math.cos(angle)*len, y1=y0+Math.sin(angle)*len;
+    const cpx=x0+Math.cos(angle)*len*0.5+Math.cos(angle+Math.PI/2)*crv;
+    const cpy=y0+Math.sin(angle)*len*0.5+Math.sin(angle+Math.PI/2)*crv;
+    const perp=angle+Math.PI/2;
+    const steps=16;
+    const L=[],R=[];
+    for(let i=0;i<=steps;i++){
+      const t=i/steps;
+      const bx=Math.pow(1-t,2)*x0+2*(1-t)*t*cpx+t*t*x1;
+      const by=Math.pow(1-t,2)*y0+2*(1-t)*t*cpy+t*t*y1;
+      const wt=w*(1-t*P.taper);
+      L.push([bx+Math.cos(perp)*wt,by+Math.sin(perp)*wt]);
+      R.push([bx-Math.cos(perp)*wt,by-Math.sin(perp)*wt]);
+    }
+    shadedFill(ctx,[...L,...[...R].reverse()],lightness(angle),angle+Math.PI/2);
+    if(depth<P.branches){
+      const n=depth<1?2:1+Math.floor(rng()*2);
+      for(let i=0;i<n;i++){
+        const newAng=angle+(rng()-0.5)*(0.7+P.twist*0.5)*(depth<1?1.2:1);
+        tine(x1,y1,newAng,len*(0.5+rng()*0.3),w*(0.45+rng()*0.25),depth+1);
+      }
+    }
+  }
+  // Symmetric pair
+  [-1,1].forEach(side=>{
+    const baseAng=-Math.PI/2+side*0.3+(rng()-0.5)*0.2;
+    tine(cx+side*s*0.08,baseY,baseAng,s*(0.7+rng()*0.3),s*0.048*(0.8+rng()*0.4),0);
+  });
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TREE DRAWING SYSTEM
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ── Bark strokes ─────────────────────────────────────────────────────────────
+function drawBarkStrokes(ctx,x0,y0,x1,y1,cpx,cpy,width,lightness,rockRgb,segLen){
+  const numStrokes=Math.floor(width*segLen*P.density*0.12)+2;
+  const ang=Math.atan2(y1-y0,x1-x0);
+  const perpAng=ang+Math.PI/2;
+  const lightAng=P.lightA*(Math.PI/180);
+
+  for(let i=0;i<numStrokes;i++){
+    const t=rng();
+    const bx=Math.pow(1-t,2)*x0+2*(1-t)*t*cpx+t*t*x1;
+    const by=Math.pow(1-t,2)*y0+2*(1-t)*t*cpy+t*t*y1;
+    const perpOff=(rng()-0.5)*width*0.85;
+    const sx=bx+Math.cos(perpAng)*perpOff;
+    const sy=by+Math.sin(perpAng)*perpOff;
+    const slen=P.slen*(0.3+rng()*0.9)*(0.4+lightness*0.6);
+    const strokeAng=ang+(rng()-0.5)*P.rough*0.5;
+    const dx=Math.cos(strokeAng)*slen*0.5, dy=Math.sin(strokeAng)*slen*0.5;
+
+    const lightSide=Math.cos(perpAng-lightAng);
+    const sideLight=lightness*(0.6+lightSide*perpOff/Math.max(width,1)*0.4);
+    const sl=Math.max(0,Math.min(1,sideLight));
+    const darkC=lerpColor(rockRgb,[0,0,0.08],P.shadow*P.crange);
+    const lightC2=lerpColor(rockRgb,[0.4+rockRgb[0]*0.3,0.4+rockRgb[1]*0.3,1],P.crange*0.4);
+    const col=lerpColor(darkC,lightC2,sl);
+
+    ctx.strokeStyle=rgbaStr(col,( 0.25+lightness*0.45)*(0.5+rng()*0.5));
+    ctx.lineWidth=P.sw*(0.3+rng()*0.7);
+    ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(sx-dx,sy-dy);ctx.lineTo(sx+dx,sy+dy);ctx.stroke();
+  }
+}
+
+// ── Build tapered branch outline ──────────────────────────────────────────────
+function branchOutline(x0,y0,x1,y1,cpx,cpy,w0,w1,steps=20){
+  const ang=Math.atan2(y1-y0,x1-x0);
+  const perpAng=ang+Math.PI/2;
+  const L=[],R=[];
+  for(let i=0;i<=steps;i++){
+    const t=i/steps;
+    const bx=Math.pow(1-t,2)*x0+2*(1-t)*t*cpx+t*t*x1;
+    const by=Math.pow(1-t,2)*y0+2*(1-t)*t*cpy+t*t*y1;
+    const w=w0+(w1-w0)*t;
+    L.push([bx+Math.cos(perpAng)*w,by+Math.sin(perpAng)*w]);
+    R.push([bx-Math.cos(perpAng)*w,by-Math.sin(perpAng)*w]);
+  }
+  return {L,R,perpAng};
+}
+
+function fillBranch(ctx,x0,y0,x1,y1,cpx,cpy,w0,w1,color,lightness,rockRgb){
+  const {L,R}=branchOutline(x0,y0,x1,y1,cpx,cpy,w0,w1);
+  ctx.beginPath();
+  L.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+  [...R].reverse().forEach(([x,y])=>ctx.lineTo(x,y));
+  ctx.closePath();
+  ctx.fillStyle=rgbStr(color);ctx.fill();
+
+  ctx.save();
+  ctx.beginPath();
+  L.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+  [...R].reverse().forEach(([x,y])=>ctx.lineTo(x,y));
+  ctx.closePath();ctx.clip();
+  drawBarkStrokes(ctx,x0,y0,x1,y1,cpx,cpy,w0,lightness,rockRgb,Math.hypot(x1-x0,y1-y0));
+  ctx.restore();
+}
+
+// ── Leaf cluster at a branch tip ──────────────────────────────────────────────
+function drawLeafCluster(ctx,x,y,angle,width,rockRgb,density){
+  if(P.leafAmt<=0.01)return;
+  const leafRgb=hexToRgb(P.cLeaf);
+  const spread=P.leafSpread*Math.PI;
+  const n=Math.floor(density*P.leafAmt*60+3);
+  const radius=P.leafSize*3*P.leafAmt*(0.6+width*0.1);
+
+  for(let i=0;i<n;i++){
+    const ang=angle+(rng()-0.5)*spread*2;
+    const r=rng()*radius;
+    const lx=x+Math.cos(ang)*r;
+    const ly=y+Math.sin(ang)*r;
+    const leafAng=ang+(rng()-0.5)*0.8;
+    const ls=P.leafSize*(0.4+rng()*0.8);
+    const la=ls*0.55;
+
+    // Lightness from light direction
+    const lightAng=P.lightA*(Math.PI/180);
+    const lt=0.35+(Math.cos(ang-lightAng)*0.5+0.5)*0.55;
+    const darkC=lerpColor(leafRgb,[0,0,0.05],0.5*P.crange);
+    const lightC2=lerpColor(leafRgb,[0.3,0.5,1],0.3*P.crange);
+    const col=lerpColor(darkC,lightC2,lt);
+    const alpha=0.55+rng()*0.35;
+
+    ctx.save();
+    ctx.translate(lx,ly);ctx.rotate(leafAng);
+    ctx.beginPath();
+    ctx.ellipse(0,0,la,ls*0.45,0,0,Math.PI*2);
+    ctx.fillStyle=rgbaStr(col,alpha);ctx.fill();
+    ctx.restore();
+  }
+}
+
+// ── Core recursive branch ─────────────────────────────────────────────────────
+function drawBranch(ctx,x0,y0,angle,length,width,depth,cfg,rockRgb){
+  if(depth>cfg.maxDepth||width<0.8)return;
+
+  const lightAng=P.lightA*(Math.PI/180);
+  const curveMag=cfg.curve*length*0.6;
+  const cpx=x0+Math.cos(angle-Math.PI/2)*curveMag*(rng()-0.5)*2+Math.cos(angle)*length*0.5;
+  const cpy=y0+Math.sin(angle-Math.PI/2)*curveMag*(rng()-0.5)*2+Math.sin(angle)*length*0.5;
+  const x1=x0+Math.cos(angle)*length;
+  const y1=y0+Math.sin(angle)*length;
+
+  let dot=Math.cos(angle-lightAng);
+  let lightness=Math.max(0,Math.min(1,P.amb+(dot*0.5+0.5)*(1-P.amb)*P.lightI));
+  const darkC=lerpColor(rockRgb,[0,0,0.08],P.shadow*P.crange);
+  const lightC2=lerpColor(rockRgb,[0.4+rockRgb[0]*0.3,0.4+rockRgb[1]*0.3,1],P.crange*0.4);
+  const branchColor=lerpColor(darkC,lightC2,lightness);
+  const w1=width*cfg.taper;
+
+  fillBranch(ctx,x0,y0,x1,y1,cpx,cpy,width,w1,branchColor,lightness,rockRgb);
+
+  // Leaves at tips
+  const isLeafDepth=depth>=cfg.maxDepth-1;
+  if(isLeafDepth&&P.variety!=='bare'&&P.variety!=='pine'){
+    drawLeafCluster(ctx,x1,y1,angle,width,rockRgb,0.6+rng()*0.4);
+  }
+
+  // Children
+  if(depth<cfg.maxDepth){
+    // Pine: single child straight ahead + 2 angled downward
+    const numCh=cfg.childCount(depth,rng);
+    const spread=cfg.spread(depth);
+    for(let i=0;i<numCh;i++){
+      const childAng=angle+cfg.childAngle(i,numCh,spread,rng);
+      const childLen=length*cfg.lengthRatio(depth,rng);
+      const childW=w1*(cfg.widthRatio(depth,rng));
+      const t=0.85+rng()*0.14;
+      const cx2=Math.pow(1-t,2)*x0+2*(1-t)*t*cpx+t*t*x1;
+      const cy2=Math.pow(1-t,2)*y0+2*(1-t)*t*cpy+t*t*y1;
+      drawBranch(ctx,cx2,cy2,childAng,childLen,childW,depth+1,cfg,rockRgb);
+    }
+  }
+}
+
+// ── Aerial roots (Banyan) ─────────────────────────────────────────────────────
+function drawAerialRoots(ctx,x,y,rockRgb){
+  const n=2+Math.floor(rng()*3);
+  for(let i=0;i<n;i++){
+    const xOff=(rng()-0.5)*40;
+    const len=60+rng()*80;
+    const w=3+rng()*4;
+    const lightAng=P.lightA*(Math.PI/180);
+    const dot=Math.cos(-lightAng);
+    let lt=Math.max(0,Math.min(1,P.amb+(dot*0.5+0.5)*(1-P.amb)*P.lightI));
+    const darkC=lerpColor(rockRgb,[0,0,0.08],P.shadow*P.crange);
+    const lightC2=lerpColor(rockRgb,[0.4+rockRgb[0]*0.3,0.4+rockRgb[1]*0.3,1],P.crange*0.4);
+    fillBranch(ctx,x+xOff,y,x+xOff+(rng()-0.5)*10,y+len,
+               x+xOff+(rng()-0.5)*15,y+len*0.5, w,w*0.6,
+               lerpColor(darkC,lightC2,lt),lt,rockRgb);
+  }
+}
+
+// ── Ground roots ──────────────────────────────────────────────────────────────
+function drawRoots(ctx,cx,baseY,trunkWidth,rockRgb){
+  const n=2+Math.floor(rng()*3);
+  for(let i=0;i<n;i++){
+    const side=(i%2===0?1:-1)*(0.5+rng()*0.5);
+    const rootLen=trunkWidth*(1.5+rng()*2)*P.roots;
+    const rootAng=Math.PI*0.5+side*(0.3+rng()*0.5);
+    const rw=trunkWidth*(0.15+rng()*0.2);
+    const rx=cx+Math.cos(rootAng)*rootLen;
+    const ry=baseY+Math.sin(rootAng)*rootLen*0.4;
+    const rcpx=cx+Math.cos(rootAng)*rootLen*0.5+(rng()-0.5)*rootLen*0.3;
+    const rcpy=baseY+rootLen*0.15;
+    const lightAng=P.lightA*(Math.PI/180);
+    let lt=Math.max(0,Math.min(1,P.amb+(Math.cos(rootAng-lightAng)*0.5+0.5)*(1-P.amb)*P.lightI));
+    const darkC=lerpColor(rockRgb,[0,0,0.08],P.shadow*P.crange);
+    const lightC2=lerpColor(rockRgb,[0.4+rockRgb[0]*0.3,0.4+rockRgb[1]*0.3,1],P.crange*0.4);
+    fillBranch(ctx,cx,baseY,rx,ry,rcpx,rcpy,rw,rw*0.3,lerpColor(darkC,lightC2,lt),lt,rockRgb);
+  }
+}
+
+// ── Variety configs ───────────────────────────────────────────────────────────
+// Each config defines how the recursive branching behaves
+function getVarietyConfig(){
+  const v=P.variety;
+  const base={
+    maxDepth:P.branches,
+    taper:P.taper,
+    curve:P.curve,
+    childCount:(d,r)=>d===0?2+Math.floor(r()*2):1+Math.floor(r()*2),
+    spread:(d)=>(0.3+P.twist*0.5)*Math.PI,
+    childAngle:(i,n,spread,r)=>(r()-0.5)*spread*(1.2+i*0.2),
+    lengthRatio:(d,r)=>0.55+r()*0.25,
+    widthRatio:(d,r)=>0.5+r()*0.3,
+  };
+
+  if(v==='oak') return{...base,
+    maxDepth:Math.max(3,P.branches),
+    childCount:(d,r)=>d===0?3+Math.floor(r()*2):2+Math.floor(r()*1),
+    spread:(d)=>Math.PI*(0.6+d*0.1),
+    lengthRatio:(d,r)=>0.5+r()*0.2,
+    widthRatio:(d,r)=>0.55+r()*0.2,
+  };
+
+  if(v==='banyan') return{...base,
+    maxDepth:Math.max(3,P.branches),
+    taper:P.taper*1.1,
+    childCount:(d,r)=>d===0?3+Math.floor(r()*3):1+Math.floor(r()*2),
+    spread:(d)=>Math.PI*(0.7+d*0.05),
+    childAngle:(i,n,spread,r)=>(i/(n-1||1)-0.5)*spread+(r()-0.5)*0.2,
+    lengthRatio:(d,r)=>0.45+r()*0.3,
+  };
+
+  if(v==='pine') return{...base,
+    maxDepth:Math.max(2,P.branches),
+    curve:P.curve*0.3,
+    childCount:(d,r)=>2,
+    spread:()=>Math.PI*0.55,
+    // Pine: branches angle downward
+    childAngle:(i,n,spread,r)=>(i===0?-1:1)*spread*0.5+Math.PI*0.35+(r()-0.5)*0.2,
+    lengthRatio:(d,r)=>0.65-d*0.08+r()*0.1,
+    widthRatio:(d,r)=>0.45+r()*0.2,
+  };
+
+  if(v==='willow') return{...base,
+    maxDepth:Math.max(3,P.branches),
+    curve:Math.max(0.5,P.curve),
+    childCount:(d,r)=>d===0?3+Math.floor(r()*2):2+Math.floor(r()*1),
+    spread:()=>Math.PI*0.5,
+    // Willow: children arch and cascade downward
+    childAngle:(i,n,spread,r)=>(i/(n-1||1)-0.5)*spread+(r()-0.5)*0.15,
+    lengthRatio:(d,r)=>0.6+r()*0.25,
+    // Willow tips bend downward via curve
+  };
+
+  if(v==='bonsai') return{...base,
+    maxDepth:Math.min(3,P.branches),
+    taper:P.taper*0.85,
+    curve:Math.max(0.5,P.curve),
+    childCount:(d,r)=>d===0?2:1+Math.floor(r()*2),
+    spread:(d)=>Math.PI*(0.35+d*0.15),
+    childAngle:(i,n,spread,r)=>(i===0?-spread*0.7:spread*0.5)+(r()-0.5)*0.3,
+    lengthRatio:(d,r)=>0.45+r()*0.3,
+    widthRatio:(d,r)=>0.5+r()*0.25,
+  };
+
+  return base; // bare
+}
+
+// ── Main tree draw ────────────────────────────────────────────────────────────
+function drawTree(ctx,W,H){
+  const rockRgb=hexToRgb(P.cRock);
+  const cx=W*0.5+(rng()-0.5)*W*0.08;
+  const baseY=H*0.88;
+  const v=P.variety;
+
+  // Variety-specific trunk proportions
+  const trunkW={
+    bare:0.042, oak:0.055, banyan:0.065, pine:0.032, willow:0.028, bonsai:0.048
+  }[v]||0.042;
+  const trunkH={
+    bare:0.58, oak:0.42, banyan:0.35, pine:0.72, willow:0.65, bonsai:0.35
+  }[v]||0.55;
+
+  const trunkWidth=W*trunkW*P.scale*(0.8+rng()*0.4);
+  const treeH=H*trunkH*P.scale*(0.85+rng()*0.3);
+  const trunkLean=(rng()-0.5)*0.25*P.twist;
+  const trunkAngle=-Math.PI/2+trunkLean;
+
+  const cfg=getVarietyConfig();
+
+  // Roots
+  drawRoots(ctx,cx,baseY,trunkWidth,rockRgb);
+
+  // Banyan: wide surface roots
+  if(v==='banyan'){
+    for(let i=0;i<3;i++){
+      const bx=cx+(rng()-0.5)*trunkWidth*2;
+      const by=baseY-treeH*(0.4+rng()*0.4);
+      drawAerialRoots(ctx,bx,by,rockRgb);
+    }
+  }
+
+  // Trunk + branches
+  drawBranch(ctx,cx,baseY,trunkAngle,treeH,trunkWidth,0,cfg,rockRgb);
+
+  // Pine: draw triangular silhouette layers
+  if(v==='pine'){
+    // Already handled via branch config
+  }
+
+  // Willow: hanging tendrils from branch tips
+  if(v==='willow'){
+    // Tendrils drawn as thin curving down strokes
+    // (handled by high curve value in branch children)
+  }
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LEAF DRAWING SYSTEM — fully procedural, random each seed
+// ═══════════════════════════════════════════════════════════════════════════
+
+function drawLeaf(ctx, W, H){
+  const cx = W * 0.5, cy = H * 0.55;
+  const s  = Math.min(W,H) * P.scale * 0.44;
+  const col = hexToRgb(P.cRock);
+  const lightAng = P.lightA * (Math.PI/180);
+
+  // ── Leaf morphology params (all from seed RNG) ───────────────────────────
+  const archetype    = Math.floor(rng() * 5); // 0=oval,1=lanceolate,2=lobed,3=heart,4=fan
+  const tipSharp     = 0.4 + rng() * 0.8;     // 0.4=blunt, 1.2=very pointed
+  const leafTilt     = (rng()-0.5) * 0.28;    // slight lean
+  const leafH        = s * (0.9 + rng()*0.25);
+  const leafW        = s * (0.3 + rng()*0.35);
+  const numLobes     = 3 + Math.floor(rng()*5);
+  const lobeDepth    = 0.2 + rng()*0.5;
+  const curvature    = (rng()-0.5) * 0.35;    // midrib bow
+  const veinCount    = 4 + Math.floor(rng()*7);
+  const veinPattern  = Math.floor(rng()*3);
+
+  // ── Midrib spine — the backbone everything else references ───────────────
+  // Goes from BASE (bottom) to TIP (top), N steps
+  const SPINE = 60;
+  const spine = []; // [x,y] at each t along midrib
+  for(let i=0; i<=SPINE; i++){
+    const t = i/SPINE; // 0=base, 1=tip
+    // Curve bows the midrib sideways, more toward the tip
+    const bow = curvature * t * t * leafH * 0.45;
+    const x = cx + bow * Math.cos(leafTilt) + t * leafH * Math.sin(leafTilt);
+    const y = cy             - t * leafH * Math.cos(leafTilt) + bow * Math.sin(leafTilt);
+    spine.push([x, y]);
+  }
+  const basePoint = spine[0];      // where stem attaches
+  const tipPoint  = spine[SPINE];  // leaf apex
+
+  // ── Width profile — how wide the leaf is at each spine position t ─────────
+  function widthAt(t){
+    let w;
+    if(archetype === 1){       // lanceolate — narrow, widest at ~30%
+      w = leafW * Math.sin(Math.min(t*Math.PI*1.4, Math.PI)) * Math.min(t*3, 1);
+    } else if(archetype === 4){ // fan — widens toward tip
+      w = leafW * (0.15 + t * 0.85);
+    } else if(archetype === 3){ // heart — widest near base, notch at very base
+      w = leafW * Math.sin(t * Math.PI * 0.95) * (1 + (1-t)*0.3);
+    } else {                    // oval / lobed — widest in middle
+      w = leafW * Math.sin(t * Math.PI);
+    }
+    // Tip tapering
+    const tipTaper = 1 - Math.pow(t, tipSharp * 1.5) * 0.6;
+    w *= tipTaper;
+    // Lobe modulation
+    if(archetype === 2){
+      const lobe = Math.sin(t * numLobes * Math.PI) * lobeDepth * leafW * 0.4 * t;
+      w = Math.max(0, w + lobe);
+    }
+    return Math.max(0, w);
+  }
+
+  // ── Build outline: left side tip→base, right side base→tip ──────────────
+  // Both sides share the exact same tip and base points — guarantees closure
+  const N = 80;
+  const leftPts = [], rightPts = [];
+  for(let i=0; i<=N; i++){
+    const t = i/N;
+    const si = Math.round(t * SPINE);
+    const [sx, sy] = spine[Math.min(si, SPINE)];
+    const w = widthAt(t);
+    // Perpendicular to spine at this point
+    const si1 = Math.min(si+1, SPINE);
+    const [sx1, sy1] = spine[si1];
+    const [sx0, sy0] = spine[Math.max(si-1,0)];
+    const tang_x = sx1 - sx0, tang_y = sy1 - sy0;
+    const len = Math.hypot(tang_x, tang_y) || 1;
+    const perp_x = -tang_y / len; // left
+    const perp_y =  tang_x / len;
+    leftPts.push( [sx + perp_x * w, sy + perp_y * w]);
+    rightPts.push([sx - perp_x * w, sy - perp_y * w]);
+  }
+
+  // Outline = left side (base→tip) + right side reversed (tip→base)
+  // This guarantees the tip closes perfectly
+  const outline = [
+    ...leftPts,                    // base → tip, left edge
+    ...[...rightPts].reverse(),    // tip → base, right edge
+  ];
+
+  // ── Colors ────────────────────────────────────────────────────────────────
+  const darkC  = lerpColor(col, [0,0,0.06], P.shadow * P.crange);
+  const lightC = lerpColor(col, [0.35+col[0]*0.2, 0.45+col[1]*0.2, 0.5+col[2]*0.2], P.crange*0.35);
+  function leafLightness(side, t){
+    const nx = side * 0.6;
+    const ny = -0.4;
+    const dot = nx*Math.cos(lightAng) + ny*Math.sin(lightAng);
+    return Math.max(0, Math.min(1, P.amb + (dot*0.5+0.5)*(1-P.amb)*P.lightI + t*0.05));
+  }
+  const avgLt = leafLightness(0, 0.5);
+
+  // ── Draw leaf fill ────────────────────────────────────────────────────────
+  ctx.beginPath();
+  outline.forEach(([x,y],i) => i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+  ctx.closePath();
+  ctx.fillStyle = rgbStr(lerpColor(darkC, lightC, avgLt));
+  ctx.fill();
+
+  // Side shading overlays
+  [[leftPts,1],[rightPts,-1]].forEach(([pts,side])=>{
+    const lt = leafLightness(side, 0.5);
+    ctx.beginPath();
+    pts.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+    ctx.lineTo(tipPoint[0], tipPoint[1]);
+    ctx.lineTo(basePoint[0], basePoint[1]);
+    ctx.closePath();
+    ctx.fillStyle = rgbaStr(lerpColor(darkC, lightC, lt), 0.4);
+    ctx.fill();
+  });
+
+  // ── Clip everything interior to the leaf outline ──────────────────────────
+  const midribCol = lerpColor(col, [0,0,0], 0.55);
+
+  ctx.save();
+  ctx.beginPath();
+  outline.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+  ctx.closePath();
+  ctx.clip();
+
+  // Midrib — follows spine exactly
+  ctx.strokeStyle = rgbaStr(midribCol, 0.62);
+  ctx.lineWidth = Math.max(0.8, leafH * 0.008 * P.sw);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  spine.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+  ctx.stroke();
+
+  // Lateral veins — branch off midrib
+  ctx.lineWidth = Math.max(0.4, leafH * 0.003 * P.sw);
+  ctx.strokeStyle = rgbaStr(midribCol, 0.28);
+  for(let v=0; v<veinCount; v++){
+    const t = (v+1)/(veinCount+1);
+    const si = Math.round(t * SPINE);
+    const [mrx, mry] = spine[Math.min(si, SPINE)];
+    const w = widthAt(t) * (0.55 + rng()*0.35);
+    const veinSpread = veinPattern===2 ? 0.12 : (0.25 + t*0.25);
+    // Tangent at this spine point
+    const [sx1,sy1] = spine[Math.min(si+1,SPINE)];
+    const [sx0,sy0] = spine[Math.max(si-1,0)];
+    const tang_x=sx1-sx0, tang_y=sy1-sy0;
+    const tlen=Math.hypot(tang_x,tang_y)||1;
+    const perp_x=-tang_y/tlen, perp_y=tang_x/tlen;
+    [-1,1].forEach(side=>{
+      const ex = mrx + perp_x*side*w;
+      const ey = mry + perp_y*side*w;
+      // Slight upward curve on the vein
+      const cpx = mrx + perp_x*side*w*0.5 + tang_x/tlen*w*0.15;
+      const cpy = mry + perp_y*side*w*0.5 + tang_y/tlen*w*0.15;
+      ctx.beginPath();
+      ctx.moveTo(mrx, mry);
+      ctx.quadraticCurveTo(cpx, cpy, ex, ey);
+      ctx.stroke();
+    });
+  }
+
+  // Hatching
+  const strokeCount = Math.floor(leafH * leafW * P.density * 0.0004 + 20);
+  for(let i=0; i<strokeCount; i++){
+    const rx = cx + (rng()-0.5)*leafW*2.4;
+    const ry = cy - rng()*leafH*1.1 + leafH*0.05;
+    const ang = leafTilt + (rng()-0.5)*P.rough*1.2 + Math.PI/2;
+    const len = P.slen*(0.3+rng()*0.9);
+    const dx=Math.cos(ang)*len*0.5, dy=Math.sin(ang)*len*0.5;
+    const lt2 = leafLightness(rx>cx?1:-1, 0.5);
+    ctx.strokeStyle = rgbaStr(lerpColor(darkC,lightC,lt2),(0.12+lt2*0.28)*(0.5+rng()*0.5));
+    ctx.lineWidth = P.sw*(0.3+rng()*0.7);
+    ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(rx-dx,ry-dy); ctx.lineTo(rx+dx,ry+dy);
+    ctx.stroke();
+  }
+
+  ctx.restore(); // end leaf clip
+
+  // ── Outline stroke ────────────────────────────────────────────────────────
+  ctx.beginPath();
+  outline.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+  ctx.closePath();
+  ctx.strokeStyle = rgbaStr(lerpColor(col,[0,0,0],0.55), 0.42);
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // ── Stem — grows down from basePoint along midrib axis ───────────────────
+  const stemLen = leafH * (0.14 + rng()*0.14);
+  // Stem direction = opposite of spine direction at base
+  const [s1x,s1y] = spine[1];
+  const sdx = basePoint[0]-s1x, sdy = basePoint[1]-s1y;
+  const slen = Math.hypot(sdx,sdy)||1;
+  const stemEndX = basePoint[0] + (sdx/slen)*stemLen;
+  const stemEndY = basePoint[1] + (sdy/slen)*stemLen;
+  ctx.strokeStyle = rgbaStr(midribCol, 0.72);
+  ctx.lineWidth = Math.max(1.5, leafH*0.007*P.sw);
+  ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(basePoint[0], basePoint[1]);
+  ctx.lineTo(stemEndX, stemEndY);
+  ctx.stroke();
+
+  // ── Drop shadow ───────────────────────────────────────────────────────────
+  const sc2=document.createElement('canvas');
+  sc2.width=W; sc2.height=H;
+  const sctx=sc2.getContext('2d');
+  sctx.beginPath();
+  outline.forEach(([x,y],i)=>i===0?sctx.moveTo(x,y):sctx.lineTo(x,y));
+  sctx.closePath();
+  sctx.fillStyle='rgba(0,0,0,0.18)';
+  sctx.fill();
+  for(let i=1;i<=4;i++){
+    ctx.globalAlpha=(0.05-i*0.008)*P.shadow;
+    ctx.drawImage(sc2,i*2.5,i*2.5);
+  }
+  ctx.globalAlpha=1;
+}
+
+// stub so old fern references don't crash
+function drawFernLeaflet(){}
+function drawFern(ctx,W,H){ drawLeaf(ctx,W,H); }
+
+function draw(){
+  const S=P.canvasSize;
+  // In alpha mode, draw onto the off-screen canvas instead
+  const ctx = window._alphaMode ? window._alphaCtx : gctx;
+
+  if(!window._alphaMode){
+    canvas.width=S; canvas.height=S;
+    canvas.style.width=Math.min(S,wrap.offsetHeight-20)+'px';
+    canvas.style.height=canvas.style.width;
+  }
+
+  const W=S, H=S;
+  const cx=W*0.5, cy=H*0.5;
+  const r=Math.min(W,H)*P.scale*0.5;
+
+  const bgRgb=hexToRgb(P.cBg);
+  const rockRgb=hexToRgb(P.cRock);
+
+  // ── Background (skipped in alpha mode) ───────────────────────────────────
+  if(!window._alphaMode){
+    ctx.fillStyle=rgbStr(bgRgb);
+    ctx.fillRect(0,0,W,H);
+    // Subtle vignette
+    const vignette=ctx.createRadialGradient(cx,cy,r*0.3,cx,cy,r*1.8);
+    vignette.addColorStop(0,'rgba(0,0,0,0)');
+    vignette.addColorStop(1,'rgba(0,0,0,0.06)');
+    ctx.fillStyle=vignette;
+    ctx.fillRect(0,0,W,H);
+  }
+
+  // ── Dispatch ─────────────────────────────────────────────────────────────────
+  const _dispatchMap={
+    tree:drawTree, coral:drawCoral, antler:drawAntler, fern:drawLeaf, leaf:drawLeaf,
+  };
+  if(_dispatchMap[P.type]){
+    _dispatchMap[P.type](ctx,W,H);
+    drawCanvasTexture(W,H,ctx);
+    return;
+  }
+
+  // ── Rock mode ────────────────────────────────────────────────────────────────
+  const offX=(rng()-0.5)*r*0.25;
+  const offY=(rng()-0.5)*r*0.15;
+  const silhouette=generateSilhouette(cx+offX,cy+offY,r);
+  const facets=generateFacets(silhouette,cx+offX,cy+offY);
+
+  // ── Light direction ──────────────────────────────────────────────────────────
+  const lightAng=P.lightA*(Math.PI/180);
+  const lx=Math.cos(lightAng), ly=Math.sin(lightAng);
+
+  // ── Draw facet base fills ────────────────────────────────────────────────────
+  facets.forEach(tri=>{
+    const [nx,ny]=facetNormal(tri);
+    // Dot product with light direction → [-1,1] → remap to brightness
+    let dot=nx*lx+ny*ly;
+    // Add depth-based shading: facets near bottom-right are darker
+    const [A,B,C]=tri;
+    const fcx=(A[0]+B[0]+C[0])/3-cx-offX;
+    const fcy=(A[1]+B[1]+C[1])/3-cy-offY;
+    const depthFactor=-(fcx*lx+fcy*ly)/(r);
+    dot=dot*0.5+depthFactor*P.fdepth*0.5;
+
+    // Lightness 0..1
+    let t=P.amb+(dot+1)*0.5*(1-P.amb)*P.lightI;
+    t=Math.max(0,Math.min(1,t));
+
+    // Color: dark variant → base color → light/bright variant
+    const darkC=lerpColor(rockRgb,[0,0,0.08],P.shadow*P.crange);
+    const lightC=lerpColor(rockRgb,[0.4+rockRgb[0]*0.3,0.4+rockRgb[1]*0.3,1],P.crange*0.4);
+    const facetColor=lerpColor(darkC,lightC,t);
+
+    ctx.beginPath();
+    ctx.moveTo(tri[0][0],tri[0][1]);
+    ctx.lineTo(tri[1][0],tri[1][1]);
+    ctx.lineTo(tri[2][0],tri[2][1]);
+    ctx.closePath();
+
+    // Edge softness: slight blur between facets
+    if(P.esoft>0.01){
+      ctx.strokeStyle=rgbaStr(facetColor,P.esoft*0.3);
+      ctx.lineWidth=P.esoft*3;
+      ctx.stroke();
+    }
+    ctx.fillStyle=rgbStr(facetColor);
+    ctx.fill();
+  });
+
+  // ── Draw hatching strokes per facet ──────────────────────────────────────────
+  facets.forEach(tri=>{
+    const [nx,ny]=facetNormal(tri);
+    let dot=nx*lx+ny*ly;
+    const [A,B,C]=tri;
+    const fcx=(A[0]+B[0]+C[0])/3-cx-offX;
+    const fcy=(A[1]+B[1]+C[1])/3-cy-offY;
+    const depthFactor=-(fcx*lx+fcy*ly)/(r);
+    dot=dot*0.5+depthFactor*P.fdepth*0.5;
+    let t=P.amb+(dot+1)*0.5*(1-P.amb)*P.lightI;
+    t=Math.max(0,Math.min(1,t));
+
+    const darkC=lerpColor(rockRgb,[0,0,0.08],P.shadow*P.crange);
+    const lightC=lerpColor(rockRgb,[0.4+rockRgb[0]*0.3,0.4+rockRgb[1]*0.3,1],P.crange*0.4);
+    const facetColor=lerpColor(darkC,lightC,t);
+
+    // Clip hatching to facet
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(tri[0][0],tri[0][1]);
+    ctx.lineTo(tri[1][0],tri[1][1]);
+    ctx.lineTo(tri[2][0],tri[2][1]);
+    ctx.closePath();
+    ctx.clip();
+    drawHatching(tri,facetColor,t,silhouette,ctx);
+    ctx.restore();
+  });
+
+  // ── Silhouette clean edge ────────────────────────────────────────────────────
+  ctx.save();
+  ctx.beginPath();
+  silhouette.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+  ctx.closePath();
+  ctx.strokeStyle=rgbaStr(lerpColor(rockRgb,[0,0,0],0.6),0.5);
+  ctx.lineWidth=2;
+  ctx.stroke();
+  ctx.restore();
+
+  // ── Drop shadow (soft) ───────────────────────────────────────────────────────
+  // Draw shadow below and to the right
+  const shadowCanvas=document.createElement('canvas');
+  shadowCanvas.width=W; shadowCanvas.height=H;
+  const sc=shadowCanvas.getContext('2d');
+  sc.beginPath();
+  silhouette.forEach(([x,y],i)=>i===0?sc.moveTo(x,y):sc.lineTo(x,y));
+  sc.closePath();
+  sc.fillStyle='rgba(0,0,0,0.22)';
+  sc.fill();
+
+  // Blur via multiple offset draws
+  for(let i=1;i<=5;i++){
+    ctx.globalAlpha=(0.06-i*0.01)*P.shadow;
+    ctx.drawImage(shadowCanvas,i*3,i*3);
+  }
+  ctx.globalAlpha=1;
+
+  // ── Canvas paper texture ──────────────────────────────────────────────────────
+  drawCanvasTexture(W,H,ctx);
+}
+
+// ── GENERATE (new seed + redraw) ──────────────────────────────────────────────
+function generate(){
+  seed=Math.random()*999999|0;
+  draw();
+}
+
+// ── WIRING ────────────────────────────────────────────────────────────────────
+function rw(id,key,parse,vid,fmt,redraw){
+  document.getElementById(id).addEventListener('input',e=>{
+    P[key]=parse(e.target.value);
+    document.getElementById(vid).textContent=fmt?fmt(P[key]):P[key];
+    if(redraw!==false) draw();
+  });
+}
+rw('rVerts','verts',parseInt,'vVerts',null,true);
+rw('rIrreg','irreg',parseFloat,'vIrreg',v=>v.toFixed(2));
+rw('rSpike','spike',parseFloat,'vSpike',v=>v.toFixed(2));
+rw('rScale','scale',parseFloat,'vScale',v=>v.toFixed(2));
+rw('rSquash','squash',parseFloat,'vSquash',v=>v.toFixed(2));
+rw('rFacets','facets',parseInt,'vFacets');
+rw('rFDepth','fdepth',parseFloat,'vFDepth',v=>v.toFixed(2));
+rw('rESoft','esoft',parseFloat,'vESoft',v=>v.toFixed(2));
+rw('rDensity','density',parseFloat,'vDensity',v=>v.toFixed(2));
+rw('rSLen','slen',parseInt,'vSLen');
+rw('rSW','sw',parseFloat,'vSW',v=>v.toFixed(2));
+rw('rRough','rough',parseFloat,'vRough',v=>v.toFixed(2));
+rw('rLightA','lightA',parseFloat,'vLightA',v=>Math.round(v)+'°');
+rw('rLightI','lightI',parseFloat,'vLightI',v=>v.toFixed(2));
+rw('rAmb','amb',parseFloat,'vAmb',v=>v.toFixed(2));
+rw('rShadow','shadow',parseFloat,'vShadow',v=>v.toFixed(2));
+rw('rCRange','crange',parseFloat,'vCRange',v=>v.toFixed(2));
+rw('rCanvasTex','canvasTex',parseFloat,'vCanvasTex',v=>v.toFixed(2));
+
+document.getElementById('selSize').addEventListener('change',e=>{P.canvasSize=parseInt(e.target.value);draw();});
+document.getElementById('selVariety').addEventListener('change',e=>{
+  P.variety=e.target.value;
+  // Show leaves section only for leafy varieties
+  const hasLeaves=['oak','banyan','willow','bonsai'].includes(P.variety);
+  const lsec=document.getElementById('secLeaves');
+  ['secLeaves','rowLeafAmt','rowLeafSize','rowLeafSpread','rowLeafColor'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.style.display=hasLeaves?'flex':'none';
+  });
+  if(lsec)lsec.style.display=hasLeaves?'':'none';
+  generate();
+});
+
+document.getElementById('selType').addEventListener('change',e=>{
+  P.type=e.target.value;
+  const isTree=['tree','coral','antler'].includes(P.type);
+  const hasLeaves=['tree'].includes(P.type);
+  ['secTree','rowBranches','rowTaper','rowCurve','rowTwist','rowRoots','rowVariety','secTreeParams'].forEach(id=>{
+    const el=document.getElementById(id); if(el)el.style.display=isTree?'':'none';
+  });
+  ['secLeaves','rowLeafAmt','rowLeafSize','rowLeafSpread','rowLeafColor'].forEach(id=>{
+    const el=document.getElementById(id); if(el)el.style.display=hasLeaves?'flex':'none';
+  });
+  generate();
+});
+
+[['cRock','swRock'],['cBg','swBg'],['cLeaf','swLeaf']].forEach(([ci,si])=>{
+  document.getElementById(ci).addEventListener('input',e=>{
+    P[ci]=e.target.value;
+    document.getElementById(si).style.background=e.target.value;
+    draw();
+  });
+});
+
+// ── RANDOMISE ─────────────────────────────────────────────────────────────────
+function randomise(){
+  // Randomise all params, then generate new shape
+  P.irreg   = 0.2+rng()*0.7;
+  P.spike   = rng()*0.5;
+  P.scale   = 0.4+rng()*0.45;
+  P.squash  = 0.5+rng()*1.0;
+  P.verts   = 7+Math.floor(rng()*14);
+  P.facets  = 8+Math.floor(rng()*28);
+  P.fdepth  = 0.2+rng()*0.7;
+  P.esoft   = rng()*0.6;
+  P.density = 0.3+rng()*0.7;
+  P.slen    = 4+Math.floor(rng()*22);
+  P.sw      = 0.2+rng()*1.4;
+  P.rough   = 0.2+rng()*0.7;
+  P.lightA  = Math.floor(rng()*360);
+  P.lightI  = 0.5+rng()*1.2;
+  P.amb     = 0.1+rng()*0.4;
+  P.shadow  = 0.2+rng()*0.7;
+  P.crange  = 0.3+rng()*0.6;
+  P.canvasTex= rng()*0.6;
+  // Tree params
+  P.branches= 2+Math.floor(rng()*3);
+  P.taper   = 0.4+rng()*0.4;
+  P.curve   = 0.1+rng()*0.8;
+  P.twist   = 0.15+rng()*0.65;
+  P.roots   = rng()*0.9;
+  const leafVarieties=['oak','banyan','willow','bonsai'];
+  const allTypes=['rock','tree','coral','antler','leaf'];
+  P.type=allTypes[Math.floor(rng()*allTypes.length)];
+  const allVarieties=['bare','oak','banyan','pine','willow','bonsai'];
+  P.variety = allVarieties[Math.floor(rng()*allVarieties.length)];
+  P.leafAmt  = 0.2+rng()*0.8;
+  P.leafSize = 4+Math.floor(rng()*20);
+  P.leafSpread=0.2+rng()*0.7;
+  if(document.getElementById('selType'))document.getElementById('selType').value=P.type;
+  syncUI();
+  generate();
+}
+
+function syncUI(){
+  // Sync all sliders and displays to current P values
+  const fields = [
+    ['rVerts','vVerts','verts',v=>v],
+    ['rIrreg','vIrreg','irreg',v=>v.toFixed(2)],
+    ['rSpike','vSpike','spike',v=>v.toFixed(2)],
+    ['rScale','vScale','scale',v=>v.toFixed(2)],
+    ['rSquash','vSquash','squash',v=>v.toFixed(2)],
+    ['rFacets','vFacets','facets',v=>v],
+    ['rFDepth','vFDepth','fdepth',v=>v.toFixed(2)],
+    ['rESoft','vESoft','esoft',v=>v.toFixed(2)],
+    ['rDensity','vDensity','density',v=>v.toFixed(2)],
+    ['rSLen','vSLen','slen',v=>v],
+    ['rSW','vSW','sw',v=>v.toFixed(2)],
+    ['rRough','vRough','rough',v=>v.toFixed(2)],
+    ['rLightA','vLightA','lightA',v=>Math.round(v)+'°'],
+    ['rLightI','vLightI','lightI',v=>v.toFixed(2)],
+    ['rAmb','vAmb','amb',v=>v.toFixed(2)],
+    ['rShadow','vShadow','shadow',v=>v.toFixed(2)],
+    ['rCRange','vCRange','crange',v=>v.toFixed(2)],
+    ['rCanvasTex','vCanvasTex','canvasTex',v=>v.toFixed(2)],
+    ['rBranches','vBranches','branches',v=>v],
+    ['rTaper','vTaper','taper',v=>v.toFixed(2)],
+    ['rCurve','vCurve','curve',v=>v.toFixed(2)],
+    ['rTwist','vTwist','twist',v=>v.toFixed(2)],
+    ['rRoots','vRoots','roots',v=>v.toFixed(2)],
+    ['rLeafAmt','vLeafAmt','leafAmt',v=>v.toFixed(2)],
+    ['rLeafSize','vLeafSize','leafSize',v=>v],
+    ['rLeafSpread','vLeafSpread','leafSpread',v=>v.toFixed(2)],
+  ];
+  fields.forEach(([ri,vi,key,fmt])=>{
+    const el=document.getElementById(ri);
+    const vel=document.getElementById(vi);
+    if(el&&P[key]!==undefined){el.value=P[key];vel.textContent=fmt(P[key]);}
+  });
+}
+
+// Tree sliders
+;[['rBranches','vBranches','branches',parseInt,v=>v],
+  ['rLeafAmt','vLeafAmt','leafAmt',parseFloat,v=>v.toFixed(2)],
+  ['rLeafSize','vLeafSize','leafSize',parseInt,v=>v],
+  ['rLeafSpread','vLeafSpread','leafSpread',parseFloat,v=>v.toFixed(2)],
+  ['rTaper','vTaper','taper',parseFloat,v=>v.toFixed(2)],
+  ['rCurve','vCurve','curve',parseFloat,v=>v.toFixed(2)],
+  ['rTwist','vTwist','twist',parseFloat,v=>v.toFixed(2)],
+  ['rRoots','vRoots','roots',parseFloat,v=>v.toFixed(2)],
+].forEach(([ri,vi,key,parse,fmt])=>{
+  const el=document.getElementById(ri); if(!el)return;
+  el.addEventListener('input',e=>{P[key]=parse(e.target.value);document.getElementById(vi).textContent=fmt(P[key]);draw();});
+});
+
+const save=()=>{
+  draw();
+  const a=document.createElement('a');
+  a.download='rock.png';
+  a.href=canvas.toDataURL('image/png');
+  a.click();
+};
+
+const saveAlpha=()=>{
+  // Render rock on a fresh transparent canvas — skip bg fill, clip to silhouette
+  const S=P.canvasSize;
+  const W=S, H=S;
+
+  // Save current seed so rock shape is identical
+  const savedSeed=seed;
+
+  // Create off-screen canvas with transparent background
+  const alphaCanvas=document.createElement('canvas');
+  alphaCanvas.width=S; alphaCanvas.height=S;
+  const origCtx=ctx;
+
+  // Swap ctx to alphaCanvas context, re-run draw() skipping background
+  // We do this by monkey-patching: set a flag, draw skips fillRect bg
+  window._alphaMode=true;
+  window._alphaCtx=alphaCanvas.getContext('2d');
+  seed=savedSeed;
+  draw();
+  window._alphaMode=false;
+  window._alphaCtx=null;
+
+  const a=document.createElement('a');
+  a.download='rock_alpha.png';
+  a.href=alphaCanvas.toDataURL('image/png');
+  a.click();
+
+  // Redraw original on main canvas
+  seed=savedSeed;
+  draw();
+};
+
+// ── SVG Context Recorder ─────────────────────────────────────────────────────
+// Wraps a real canvas 2D ctx, intercepts draw calls, records SVG elements.
+function makeSVGRecorder(W, H){
+  const els = []; // collected SVG element strings
+  const stateStack = [];
+  let state = {
+    fillStyle:'#000', strokeStyle:'#000', lineWidth:1, globalAlpha:1,
+    lineCap:'butt', lineJoin:'miter', shadowBlur:0,
+    transform:[1,0,0,1,0,0], // a,b,c,d,e,f
+    clipPath:null,
+  };
+  let clipCount = 0;
+  let currentPath = [];
+
+  function cloneState(){ return JSON.parse(JSON.stringify(state)); }
+
+  // Apply current transform to a point
+  function tx(x,y){
+    const [a,b,c,d,e,f]=state.transform;
+    return [a*x+c*y+e, b*x+d*y+f];
+  }
+
+  // Convert any color string to rgba
+  function toRGBA(col, alpha){
+    if(!col || col==='none') return 'none';
+    if(typeof col === 'string'){
+      // Handle rgba(...)
+      const m = col.match(/rgba?\(([^)]+)\)/);
+      if(m){
+        const parts = m[1].split(',').map(Number);
+        const a = (parts[3]!==undefined?parts[3]:1) * alpha;
+        if(a <= 0.001) return 'none';
+        return `rgba(${Math.round(parts[0])},${Math.round(parts[1])},${Math.round(parts[2])},${a.toFixed(3)})`;
+      }
+      // hex or named
+      if(alpha < 0.001) return 'none';
+      if(alpha >= 0.999) return col;
+      return col; // SVG uses fill-opacity separately
+    }
+    return col;
+  }
+
+  function alphaOf(col){
+    if(!col) return 1;
+    const m = col.match(/rgba\([^,]+,[^,]+,[^,]+,([^)]+)\)/);
+    return m ? parseFloat(m[1]) : 1;
+  }
+
+  function pathToD(){
+    return currentPath.join(' ');
+  }
+
+  function emitPath(isFill, isStroke){
+    const d = pathToD();
+    if(!d) return;
+    const alpha = state.globalAlpha;
+    let attrs = `d="${d}"`;
+
+    if(isFill){
+      const col = state.fillStyle;
+      const a = alphaOf(typeof col==='string'?col:'') * alpha;
+      if(a > 0.001){
+        attrs += ` fill="${typeof col==='string'&&col.startsWith('rgba')?col.replace(/rgba\([^,]+,[^,]+,[^,]+,/,'rgba(').split(',').slice(0,3).join(',')+')'  :col}"`;
+        attrs += ` fill-opacity="${a.toFixed(3)}"`;
+      } else {
+        attrs += ` fill="none"`;
+      }
+    } else {
+      attrs += ` fill="none"`;
+    }
+
+    if(isStroke){
+      const col = state.strokeStyle;
+      const a = alphaOf(typeof col==='string'?col:'') * alpha;
+      if(a > 0.001){
+        attrs += ` stroke="${typeof col==='string'&&col.startsWith('rgba')?col:col}"`;
+        attrs += ` stroke-opacity="${a.toFixed(3)}"`;
+        attrs += ` stroke-width="${state.lineWidth}"`;
+        attrs += ` stroke-linecap="${state.lineCap}"`;
+      }
+    } else {
+      attrs += ` stroke="none"`;
+    }
+
+    const clipAttr = state.clipPath ? ` clip-path="url(#${state.clipPath})"` : '';
+    els.push(`<path ${attrs}${clipAttr}/>`);
+  }
+
+  const rec = {
+    // Path API
+    beginPath(){ currentPath = []; },
+    moveTo(x,y){ const [tx_,ty_]=tx(x,y); currentPath.push(`M ${tx_.toFixed(2)} ${ty_.toFixed(2)}`); },
+    lineTo(x,y){ const [tx_,ty_]=tx(x,y); currentPath.push(`L ${tx_.toFixed(2)} ${ty_.toFixed(2)}`); },
+    closePath(){ currentPath.push('Z'); },
+    arc(x,y,r,a0,a1,ccw){
+      // Approximate arc with cubic bezier segments
+      const [cx_,cy_]=tx(x,y);
+      // scale radius by transform scale
+      const scale=Math.sqrt(state.transform[0]*state.transform[0]+state.transform[1]*state.transform[1]);
+      const sr=r*scale;
+      let start=a0, end=a1;
+      if(ccw){ [start,end]=[end,start]; }
+      const sweep=end-start;
+      const steps=Math.max(1,Math.ceil(Math.abs(sweep)/(Math.PI/2)));
+      const da=sweep/steps;
+      const startX=cx_+sr*Math.cos(start), startY=cy_+sr*Math.sin(start);
+      if(!currentPath.length) currentPath.push(`M ${startX.toFixed(2)} ${startY.toFixed(2)}`);
+      else currentPath.push(`L ${startX.toFixed(2)} ${startY.toFixed(2)}`);
+      for(let i=0;i<steps;i++){
+        const a=start+i*da, b=start+(i+1)*da;
+        const k=(4/3)*Math.tan((b-a)/4);
+        const ax=cx_+sr*Math.cos(a), ay=cy_+sr*Math.sin(a);
+        const bx=cx_+sr*Math.cos(b), by=cy_+sr*Math.sin(b);
+        const cp1x=ax-k*sr*Math.sin(a), cp1y=ay+k*sr*Math.cos(a);
+        const cp2x=bx+k*sr*Math.sin(b), cp2y=by-k*sr*Math.cos(b);
+        currentPath.push(`C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)} ${cp2x.toFixed(2)} ${cp2y.toFixed(2)} ${bx.toFixed(2)} ${by.toFixed(2)}`);
+      }
+    },
+    quadraticCurveTo(cpx,cpy,ex,ey){
+      const [cp_x,cp_y]=tx(cpx,cpy);
+      const [e_x,e_y]=tx(ex,ey);
+      currentPath.push(`Q ${cp_x.toFixed(2)} ${cp_y.toFixed(2)} ${e_x.toFixed(2)} ${e_y.toFixed(2)}`);
+    },
+    bezierCurveTo(cp1x,cp1y,cp2x,cp2y,ex,ey){
+      const [c1x,c1y]=tx(cp1x,cp1y);
+      const [c2x,c2y]=tx(cp2x,cp2y);
+      const [ex_,ey_]=tx(ex,ey);
+      currentPath.push(`C ${c1x.toFixed(2)} ${c1y.toFixed(2)} ${c2x.toFixed(2)} ${c2y.toFixed(2)} ${ex_.toFixed(2)} ${ey_.toFixed(2)}`);
+    },
+    ellipse(x,y,rx,ry,rot,a0,a1){
+      // Approximate as arc if rx≈ry, else use transform
+      const [cx_,cy_]=tx(x,y);
+      currentPath.push(`M ${(cx_+rx).toFixed(2)} ${cy_.toFixed(2)}`);
+      currentPath.push(`A ${rx.toFixed(2)} ${ry.toFixed(2)} ${(rot*180/Math.PI).toFixed(1)} 1 1 ${(cx_-rx+0.01).toFixed(2)} ${cy_.toFixed(2)}`);
+      currentPath.push(`A ${rx.toFixed(2)} ${ry.toFixed(2)} ${(rot*180/Math.PI).toFixed(1)} 1 1 ${(cx_+rx).toFixed(2)} ${cy_.toFixed(2)}`);
+      currentPath.push('Z');
+    },
+    fill(){ emitPath(true, false); },
+    stroke(){ emitPath(false, true); },
+    fillRect(x,y,w,h){ /* skip — no BG */ },
+
+    // State
+    save(){ stateStack.push(cloneState()); },
+    restore(){ if(stateStack.length){ state=stateStack.pop(); } },
+    clip(){
+      const id=`clip${++clipCount}`;
+      const d=pathToD();
+      els.push(`<clipPath id="${id}"><path d="${d}"/></clipPath>`);
+      state.clipPath=id;
+    },
+    translate(x,y){
+      const [a,b,c,d,e,f]=state.transform;
+      state.transform=[a,b,c,d,e+a*x+c*y,f+b*x+d*y];
+    },
+    rotate(angle){
+      const cos=Math.cos(angle), sin=Math.sin(angle);
+      const [a,b,c,d,e,f]=state.transform;
+      state.transform=[a*cos+c*sin,b*cos+d*sin,-a*sin+c*cos,-b*sin+d*cos,e,f];
+    },
+    scale(sx,sy){
+      const [a,b,c,d,e,f]=state.transform;
+      state.transform=[a*sx,b*sx,c*sy,d*sy,e,f];
+    },
+    createRadialGradient(){ return {addColorStop:()=>{}}; },
+    createLinearGradient(){ return {addColorStop:()=>{}}; },
+
+    // Properties
+    get fillStyle(){ return state.fillStyle; },
+    set fillStyle(v){ state.fillStyle=v; },
+    get strokeStyle(){ return state.strokeStyle; },
+    set strokeStyle(v){ state.strokeStyle=v; },
+    get lineWidth(){ return state.lineWidth; },
+    set lineWidth(v){ state.lineWidth=v; },
+    get globalAlpha(){ return state.globalAlpha; },
+    set globalAlpha(v){ state.globalAlpha=v; },
+    get lineCap(){ return state.lineCap; },
+    set lineCap(v){ state.lineCap=v; },
+    get lineJoin(){ return state.lineJoin; },
+    set lineJoin(v){ state.lineJoin=v; },
+    get globalCompositeOperation(){ return 'source-over'; },
+    set globalCompositeOperation(v){},
+    get shadowBlur(){ return 0; },
+    set shadowBlur(v){},
+    get shadowColor(){ return 'transparent'; },
+    set shadowColor(v){},
+
+    // canvas-like
+    drawImage(){ /* skip shadow/texture */ },
+    measureText(){ return {width:100}; },
+    fillText(){ },
+
+    // Finalise
+    toSVG(){
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">\n`
+        + els.join('\n')
+        + `\n</svg>`;
+    }
+  };
+  return rec;
+}
+
+const saveSVG = ()=>{
+  const S = P.canvasSize;
+  const savedSeed = seed;
+
+  // Record draw() into SVG
+  const rec = makeSVGRecorder(S, S);
+  window._alphaMode = true;
+  window._alphaCtx = rec;
+  seed = savedSeed;
+  draw();
+  window._alphaMode = false;
+  window._alphaCtx = null;
+
+  // Restore canvas
+  seed = savedSeed;
+  draw();
+
+  const svgStr = rec.toSVG();
+  const blob = new Blob([svgStr], {type:'image/svg+xml'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.download = 'rock.svg';
+  a.href = url;
+  a.click();
+  URL.revokeObjectURL(url);
+};
+document.getElementById('btnRand').addEventListener('click',randomise);
+document.getElementById('btnRand2').addEventListener('click',randomise);
+document.getElementById('btnGen2').addEventListener('click',generate);
+document.getElementById('btnSave').addEventListener('click',save);
+document.getElementById('btnSave2').addEventListener('click',save);
+document.getElementById('btnSaveAlpha').addEventListener('click',saveAlpha);
+document.getElementById('btnSave2').addEventListener('click',save);
+document.getElementById('btnSaveSVG').addEventListener('click',saveSVG);
+
+window.addEventListener('resize',()=>{
+  canvas.style.width=Math.min(P.canvasSize,wrap.offsetHeight-20)+'px';
+  canvas.style.height=canvas.style.width;
+});
+
+// Init
+generate();
+</script>
+</body>
+</html>
